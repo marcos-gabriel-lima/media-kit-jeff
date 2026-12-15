@@ -1,0 +1,29 @@
+name: Lembrete mensal do Studio
+
+on:
+  schedule:
+    - cron: "0 12 1 * *" # dia 1 de cada mês, 9h (Brasília)
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+jobs:
+  lembrete:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir lembrete
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mes=$(TZ=America/Sao_Paulo date +%m/%Y)
+          gh issue create --title "Atualizar dados do YouTube Studio ($mes)" --body "Pedir ao Jeff os prints do YouTube Studio para atualizar o mídia kit:
+
+          - Visão geral dos últimos 90 dias (visualizações e picos por dia)
+          - Conteúdo mais visto nos últimos 90 dias
+          - Público: idade e gênero (28 dias) e países (90 dias)
+
+          Com os prints, é só atualizar os números manuais no index.html e no en.html (e regenerar os PDFs). Os números públicos do canal já se atualizam sozinhos todo dia.
+
+          Feche esta issue quando terminar."

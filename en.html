@@ -176,9 +176,19 @@ footer{padding:20px max(5vw,16px);color:var(--mute);font-size:13px}
 .stats b{white-space:nowrap}
 @media(max-width:480px){#top .bar{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}#top .bar>a{grid-column:1/-1}}
 @media(max-width:400px){.hero .wrap{padding-top:44px}.stats b{font-size:22px}}
+.printonly{display:none}
+.live{margin:14px 0 0;font-weight:600}
+.live a{color:#fff}
+.hint{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;background:#0b1f4d;color:#fff;padding:10px 48px 10px 16px;font-size:15px;position:relative}
+.hint[hidden]{display:none}
+.hint a{color:#fff;font-weight:700}
+.hint button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.hint button:hover,.hint button:focus-visible{background:rgba(255,255,255,.15);outline:none}
+@media print{.printonly{display:block}.hint{display:none!important}}
 </style>
 </head>
 <body>
+<div class="hint" id="hint" lang="pt-BR" hidden><span>Este mídia kit também está em português.</span> <a href="index.html" hreflang="pt-BR">Ver em português</a><button type="button" id="hintx" aria-label="Fechar">×</button></div>
 
 <header class="hero band">
   <a class="lang" href="index.html" hreflang="pt-BR" lang="pt-BR">Português</a>
@@ -300,9 +310,11 @@ footer{padding:20px max(5vw,16px);color:var(--mute);font-size:13px}
     <div>
       <h2>Business contact</h2>
       <a class="mail" href="mailto:rhapbusiness@gmail.com">rhapbusiness@gmail.com</a>
+      <p class="printonly live">Stats updated daily at <a href="https://rhap-midiakit.vercel.app/en.html">rhap-midiakit.vercel.app/en.html</a></p>
     </div>
     <div class="acts">
       <a class="btn" href="mailto:rhapbusiness@gmail.com?subject=Partnership%20inquiry%20-%20Rhap">Send an email</a>
+      <button class="btn ghost noprint" id="copy" type="button" aria-live="polite">Copy email</button>
       <a class="btn ghost noprint" href="media-kit-rhap-en.pdf" download>Download PDF</a>
     </div>
   </div>
@@ -344,6 +356,9 @@ $('fmts').innerHTML=fmts.map(f=>`<article class="fmt${f.s?' star':''}"><h3>${esc
 
 $('brands').innerHTML=['NetEase','Tencent','bilibili','Eneba','Gamivo','TopUpLive'].map(b=>`<span>${esc(b)}</span>`).join('');
 
+const copy=$('copy');copy.addEventListener('click',async()=>{const m='rhapbusiness@gmail.com';try{await navigator.clipboard.writeText(m)}catch(e){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}copy.textContent='Email copied';setTimeout(()=>copy.textContent='Copy email',2500)});
+try{if(/^pt/i.test(navigator.language||'')&&!sessionStorage.getItem('hintx')){$('hint').hidden=false}}catch(e){if(/^pt/i.test(navigator.language||''))$('hint').hidden=false}
+$('hintx').addEventListener('click',()=>{$('hint').hidden=true;try{sessionStorage.setItem('hintx','1')}catch(e){}});
 }
 </script>
 </body>
