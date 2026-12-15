@@ -24,6 +24,9 @@ jobs:
       - name: Buscar números do canal
         env:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python scripts/atualizar.py
 
       - name: Gerar PDFs e publicar se algo mudou
@@ -41,3 +44,10 @@ jobs:
           git add index.html en.html midia-kit-rhap.pdf media-kit-rhap-en.pdf
           git commit -m "Atualiza números do canal ($(TZ=America/Sao_Paulo date +%d/%m/%Y))"
           git push
+
+      - name: Avisar se o Studio falhou
+        run: |
+          if [ -f .studio-erro ]; then
+            echo "::error::Os números públicos foram atualizados, mas os dados do YouTube Studio não: $(cat .studio-erro). Pode ser que a autorização do canal tenha sido removida."
+            exit 1
+          fi

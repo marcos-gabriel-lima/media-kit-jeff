@@ -3,13 +3,19 @@
 Uso:
   YT_API_KEY=... python scripts/atualizar.py         busca na API do YouTube
   python scripts/atualizar.py --dados arquivo.json   usa dados salvos (teste)
+  ... --studio arquivo.json                          dados do Studio salvos (teste)
 
-Só troca o que está marcado com data-auto="..." e o bloco /*auto*/ ... /*/auto*/.
-Dados do YouTube Studio (público, 90 dias, mais vistos) e preços continuam manuais.
-Se algo parecer errado, o script para com erro e nada é publicado.
+Só troca o que está marcado com data-auto="...", o bloco /*auto*/ e o bloco /*studio*/.
+Dados do Studio (público, 90 dias, mais vistos) vêm da API de Analytics quando existe a
+autorização do dono do canal (YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN); sem ela
+ficam como estão. Se o Studio falhar, os números públicos seguem e o arquivo .studio-erro
+avisa o workflow. Se os números públicos parecerem errados, o script para e nada é publicado.
 """
 import base64, json, os, re, statistics, sys, unicodedata, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import studio  # noqa: E402
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = json.load(open(os.path.join(RAIZ, "scripts", "config.json"), encoding="utf-8"))
@@ -51,8 +57,17 @@ def buscar():
             "comentarios": int(s.get("commentCount", 0)),
         })
     videos.sort(key=lambda v: v["data"], reverse=True)
+    dest = api("videos", part="statistics", id=CFG["destaque"])["items"]
     return {"inscritos": int(st["subscriberCount"]), "total": int(st["viewCount"]), "videos": videos,
-            "shorts": buscar_shorts(canal)}
+            "shorts": buscar_shorts(canal),
+            "destaque": int(dest[0]["statistics"]["viewCount"]) if dest else None}
+
+
+def titulos_api(ids):
+    """Títulos originais dos vídeos (para os mais vistos do Studio)."""
+    if not ids or not os.environ.get("YT_API_KEY"):
+        return {}
+    return {v["id"]: v["snippet"]["title"] for v in api("videos", part="snippet", id=",".join(ids))["items"]}
 
 
 def buscar_shorts(canal):
@@ -159,6 +174,7 @@ def textos(d, c, lang, agora):
         "mean": k(c["media"], lang), "over10k": f"{c['acima10']} {de} {N}",
         "game_n": f"{n} {de} {N}", "game_txt": jogo, "eng": pct(c["eng"], lang),
         **({"shorts": k(c["shorts"], lang)} if c["shorts"] else {}),
+        **({"dest": k(d["destaque"], lang)} if d.get("destaque") else {}),
     }
 
 
@@ -167,7 +183,9 @@ def esc(s):  # também vale dentro de strings JS entre aspas simples
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;")
 
 
-def aplicar(html, t, c, d, lang, thumbs):
+def aplicar(html, t, c, d, lang, thumbs, st=None, nomes=None):
+    if st:
+        t = {**t, **studio.textos(st, lang, k, inteiro)}
     for chave, valor in t.items():
         padrao = re.compile(rf'(<(\w+)[^>]*\bdata-auto="{chave}"[^>]*>)(.*?)(</\2>)', re.S)
         html, qtd = padrao.subn(lambda m: m.group(1) + esc(valor) + m.group(4), html)
@@ -176,6 +194,17 @@ def aplicar(html, t, c, d, lang, thumbs):
     html, qtd = re.subn(r'(<meta property="og:description" content="[^"]*?)\d+(?:[.,]\d)?(?: mil|K)( (?:inscritos|subscribers))',
                         lambda m: m.group(1) + t["subs"] + m.group(2), html)
     assert qtd == 1, "og:description"
+    if st:
+        if lang == "pt":
+            og = (r'(público )[\d,]+%( no Brasil e )\d+%( maior)', t["br"], t["adult"])
+        else:
+            og = (r'(, )[\d.]+%( of viewers in Brazil, )\d+%( aged 18)', t["br"], t["adult"])
+        html, qtd = re.subn(og[0], lambda m: m.group(1) + og[1] + m.group(2) + og[2] + m.group(3), html)
+        assert qtd == 1, "og:description (Studio)"
+        titulo = lambda vid: (CFG["titulos"].get(vid, {}).get(lang)
+                              or limpar_titulo((nomes or {}).get(vid, vid)))
+        html, qtd = re.subn(r"/\*studio\*/.*?/\*/studio\*/", lambda m: studio.bloco(st, lang, titulo), html, flags=re.S)
+        assert qtd == 1, "bloco /*studio*/"
     linhas = []
     for v in c["ult5"]:
         titulo = CFG["titulos"].get(v["id"], {}).get(lang) or limpar_titulo(v["titulo"])
@@ -194,6 +223,22 @@ def main():
     else:
         d = buscar()
     c = calcular(d, agora)
+    st, erro = None, os.path.join(RAIZ, ".studio-erro")
+    if os.path.exists(erro):
+        os.remove(erro)
+    if "--studio" in sys.argv:
+        st = json.load(open(sys.argv[sys.argv.index("--studio") + 1], encoding="utf-8"))
+    elif studio.autorizado():
+        try:
+            st = studio.buscar(agora.date())
+            studio.validar(st)
+        except Exception as e:
+            print("AVISO: dados do Studio não atualizados:", e)
+            open(erro, "w", encoding="utf-8").write(str(e))
+            st = None
+    else:
+        print("Studio: sem autorização do canal, dados de público e 90 dias continuam manuais.")
+    nomes = titulos_api([vid for vid, _ in st["top"] if vid not in CFG["titulos"]]) if st and "--dados" not in sys.argv else {}
     arquivos = {"pt": os.path.join(RAIZ, "index.html"), "en": os.path.join(RAIZ, "en.html")}
     atual = open(arquivos["pt"], encoding="utf-8").read()
     velhas = json.loads(re.search(r"/\*auto\*/const TH=(\{.*?\});", atual, re.S).group(1))
@@ -201,11 +246,15 @@ def main():
     thumbs = {i: velhas[i] if i in velhas else miniatura(i) for i in precisa}
     for lang, f in arquivos.items():
         html = open(f, encoding="utf-8").read()
-        novo = aplicar(html, textos(d, c, lang, agora), c, d, lang, thumbs)
+        novo = aplicar(html, textos(d, c, lang, agora), c, d, lang, thumbs, st, nomes)
         open(f, "w", encoding="utf-8", newline="").write(novo)
     t = textos(d, c, "pt", agora)
     print(f"inscritos {t['subs']} | total {t['total']} | mediana {t['median']} | média {t['mean']} | "
           f"+10 mil {t['over10k']} | {t['game_n']} {c['jogo']['pt']} | engajamento {t['eng']}")
+    if st:
+        ts = studio.textos(st, "pt", k, inteiro)
+        print(f"Studio {ts['range']} | 90 dias {ts['v90']} | pico {ts['peak']} | Brasil {ts['br']} | "
+              f"18+ {ts['adult']} | masculino {ts['male']}")
     if c["mediana"] < 4000:
         print("AVISO: a mediana caiu abaixo da referência de 4 mil views do kit. Vale revisar esse número.")
 
