@@ -354,7 +354,7 @@ const fmts=[
 ];
 $('fmts').innerHTML=fmts.map(f=>`<article class="fmt${f.s?' star':''}"><h3>${esc(f.n)}</h3><p>${esc(f.d)}</p>${f.x?`<div class="kpi">${f.x}</div>`:''}<div class="ch">${esc(f.c)}</div></article>`).join('');
 
-$('brands').innerHTML=['NetEase','Tencent','bilibili','Eneba','Gamivo','TopUpLive'].map(b=>`<span>${esc(b)}</span>`).join('');
+$('brands').innerHTML=['NetEase','Tencent','Eneba','Gamivo','TopUpLive'].map(b=>`<span>${esc(b)}</span>`).join('');
 
 const copy=$('copy');copy.addEventListener('click',async()=>{const m='rhapbusiness@gmail.com';try{await navigator.clipboard.writeText(m)}catch(e){const t=document.createElement('textarea');t.value=m;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}copy.textContent='E-mail copiado';setTimeout(()=>copy.textContent='Copiar e-mail',2500)});
 try{if(!/^pt/i.test(navigator.language||'')&&!sessionStorage.getItem('hintx')){$('hint').hidden=false}}catch(e){if(!/^pt/i.test(navigator.language||''))$('hint').hidden=false}
