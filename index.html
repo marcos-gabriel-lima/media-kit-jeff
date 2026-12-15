@@ -171,6 +171,11 @@ footer{padding:20px max(5vw,16px);color:var(--mute);font-size:13px}
   #youtube,#formatos{break-before:page}
   .why div,.vid,.step{break-inside:avoid}
 }
+/* responsividade: barras nunca somem, botão de idioma não cobre o título */
+#age .bar,#geo .bar{grid-template-columns:minmax(0,5.5em) minmax(48px,1fr) auto}
+.stats b{white-space:nowrap}
+@media(max-width:480px){#top .bar{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}#top .bar>a{grid-column:1/-1}}
+@media(max-width:400px){.hero .wrap{padding-top:44px}.stats b{font-size:22px}}
 </style>
 </head>
 <body>
