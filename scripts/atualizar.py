@@ -51,7 +51,21 @@ def buscar():
             "comentarios": int(s.get("commentCount", 0)),
         })
     videos.sort(key=lambda v: v["data"], reverse=True)
-    return {"inscritos": int(st["subscriberCount"]), "total": int(st["viewCount"]), "videos": videos}
+    return {"inscritos": int(st["subscriberCount"]), "total": int(st["viewCount"]), "videos": videos,
+            "shorts": buscar_shorts(canal)}
+
+
+def buscar_shorts(canal):
+    """Views dos 20 Shorts mais recentes (playlist UUSH). Se falhar, o número antigo fica."""
+    try:
+        itens = api("playlistItems", part="contentDetails", playlistId="UUSH" + canal[2:], maxResults=50)["items"]
+        ids = [i["contentDetails"]["videoId"] for i in itens]
+        vs = api("videos", part="snippet,statistics", id=",".join(ids))["items"]
+    except Exception as e:
+        print("AVISO: não consegui buscar os Shorts:", e)
+        return []
+    vs.sort(key=lambda v: v["snippet"]["publishedAt"], reverse=True)
+    return [int(v["statistics"].get("viewCount", 0)) for v in vs[:20]]
 
 
 def miniatura(vid):
@@ -124,7 +138,7 @@ def calcular(d, agora):
     eng = sum(v["likes"] + v["comentarios"] for v in ult5) / max(1, sum(v["views"] for v in ult5)) * 100
     return dict(mediana=mediana, media=media, acima10=sum(v >= 10000 for v in views), jogo=jogo,
                 jogo_n=len(ids_jogo), jogo_views=sum(v["views"] for v in ids_jogo), eng=eng,
-                ult5=ult5)
+                ult5=ult5, shorts=statistics.median(d["shorts"]) if len(d.get("shorts", [])) >= 10 else None)
 
 
 def textos(d, c, lang, agora):
@@ -144,12 +158,13 @@ def textos(d, c, lang, agora):
         "refnote": ref, "total": inteiro(d["total"], lang), "median": k(c["mediana"], lang),
         "mean": k(c["media"], lang), "over10k": f"{c['acima10']} {de} {N}",
         "game_n": f"{n} {de} {N}", "game_txt": jogo, "eng": pct(c["eng"], lang),
+        **({"shorts": k(c["shorts"], lang)} if c["shorts"] else {}),
     }
 
 
 # ---------- escrita ----------
-def esc(s):
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+def esc(s):  # também vale dentro de strings JS entre aspas simples
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;")
 
 
 def aplicar(html, t, c, d, lang, thumbs):
