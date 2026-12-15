@@ -1,20 +1,87 @@
 {
   "canal": "UCwkI1cUGdx27mUG6oTpgVsQ",
-  "miniaturas_fixas": ["eZty_szlCgg", "iR1vG_Lsvck", "edGqrE9ER2M", "eKufGQMwryk"],
-  "jogos": [
-    {"busca": "ananta", "pt": "Ananta, da NetEase", "en": "NetEase’s Ananta"},
-    {"busca": "dokev", "pt": "Dokev, da Pearl Abyss", "en": "Pearl Abyss’s Dokev"},
-    {"busca": "varsapura", "pt": "Varsapura", "en": "Varsapura"},
-    {"busca": "fate trigger", "pt": "Fate Trigger", "en": "Fate Trigger"},
-    {"busca": "honkai", "pt": "Honkai Nexus Anima", "en": "Honkai Nexus Anima"},
-    {"busca": "gta", "pt": "GTA 6", "en": "GTA 6"}
+  "miniaturas_fixas": [
+    "eZty_szlCgg",
+    "Ob5rmRS6Vs0",
+    "edGqrE9ER2M",
+    "bDWynRjuh4Y"
   ],
-  "nomes": ["Ananta", "Dokev", "DokeV", "NetEase", "Varsapura", "Fate Trigger", "Honkai", "Nexus Anima", "Sea of Remnants", "Burn Nor Blaze", "Racinfinity", "RioRise", "GTA", "RPG", "MMO", "AAA", "PC", "PS5", "Xbox", "Steam", "Tencent", "bilibili"],
+  "jogos": [
+    {
+      "busca": "ananta",
+      "pt": "Ananta, da NetEase",
+      "en": "NetEase’s Ananta"
+    },
+    {
+      "busca": "dokev",
+      "pt": "Dokev, da Pearl Abyss",
+      "en": "Pearl Abyss’s Dokev"
+    },
+    {
+      "busca": "varsapura",
+      "pt": "Varsapura",
+      "en": "Varsapura"
+    },
+    {
+      "busca": "fate trigger",
+      "pt": "Fate Trigger",
+      "en": "Fate Trigger"
+    },
+    {
+      "busca": "honkai",
+      "pt": "Honkai Nexus Anima",
+      "en": "Honkai Nexus Anima"
+    },
+    {
+      "busca": "gta",
+      "pt": "GTA 6",
+      "en": "GTA 6"
+    }
+  ],
+  "nomes": [
+    "Ananta",
+    "Dokev",
+    "DokeV",
+    "NetEase",
+    "Varsapura",
+    "Fate Trigger",
+    "Honkai",
+    "Nexus Anima",
+    "Sea of Remnants",
+    "Burn Nor Blaze",
+    "Racinfinity",
+    "RioRise",
+    "GTA",
+    "RPG",
+    "MMO",
+    "AAA",
+    "PC",
+    "PS5",
+    "Xbox",
+    "Steam",
+    "Tencent",
+    "bilibili"
+  ],
   "titulos": {
-    "7CVFrJhCOp0": {"pt": "Ananta é bizarro de bom", "en": "Ananta is insanely good"},
-    "u4tQFLIEF8U": {"pt": "Nota oficial do Ananta", "en": "Ananta official statement"},
-    "maH2TgHGQag": {"pt": "Ananta está chegando", "en": "Ananta is coming"},
-    "eKufGQMwryk": {"pt": "Dokev está de volta", "en": "Dokev is back"},
-    "17s5oeXcBAk": {"pt": "Ananta: trailer final explicado", "en": "Ananta final trailer explained"}
+    "7CVFrJhCOp0": {
+      "pt": "Ananta é bizarro de bom",
+      "en": "Ananta is insanely good"
+    },
+    "u4tQFLIEF8U": {
+      "pt": "Nota oficial do Ananta",
+      "en": "Ananta official statement"
+    },
+    "maH2TgHGQag": {
+      "pt": "Ananta está chegando",
+      "en": "Ananta is coming"
+    },
+    "eKufGQMwryk": {
+      "pt": "Dokev está de volta",
+      "en": "Dokev is back"
+    },
+    "17s5oeXcBAk": {
+      "pt": "Ananta: trailer final explicado",
+      "en": "Ananta final trailer explained"
+    }
   }
 }
